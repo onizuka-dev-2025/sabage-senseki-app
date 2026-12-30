@@ -2,37 +2,43 @@
 
 namespace Database\Seeders;
 
-use App\Enums\Availability;
-use App\Enums\IndoorOutdoor;
 use App\Models\Field;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 /**
- * 動作確認用の架空のフィールド。実在のフィールドではない。
+ * フィールドの初期データを database/data/fields.csv から取り込む。
+ * CSV は、各フィールドの公式サイトで確かめた事実だけをまとめたもの。
  */
 class FieldSeeder extends Seeder
 {
+    private const COLUMNS = [
+        'name', 'prefecture', 'address', 'latitude', 'longitude', 'official_url', 'business_hours',
+        'indoor_outdoor', 'has_parking', 'has_shuttle', 'source_url', 'fetched_on',
+    ];
+
     public function run(): void
     {
-        // [名前, 都道府県, 緯度, 経度, 区分, 駐車場, 送迎]（緯度・経度は各都道府県のおおよその位置）
-        $fields = [
-            ['テスト用フィールドA', '大阪府', 34.69, 135.52, IndoorOutdoor::Outdoor, Availability::Yes, Availability::No],
-            ['テスト用フィールドB', '東京都', 35.69, 139.69, IndoorOutdoor::Indoor, Availability::No, Availability::Unknown],
-            ['テスト用フィールドC', '千葉県', 35.60, 140.12, IndoorOutdoor::Outdoor, Availability::Yes, Availability::Yes],
-            ['テスト用フィールドD', '兵庫県', 34.69, 135.18, IndoorOutdoor::Both, Availability::Unknown, Availability::Unknown],
-        ];
+        $file = fopen(database_path('data/fields.csv'), 'r')
+            ?: throw new RuntimeException('fields.csv を開けません。');
 
-        foreach ($fields as [$name, $prefecture, $latitude, $longitude, $type, $parking, $shuttle]) {
-            Field::query()->updateOrCreate(['name' => $name], [
-                'prefecture' => $prefecture,
-                'address' => $prefecture.'（テスト用の住所）',
-                'latitude' => $latitude,
-                'longitude' => $longitude,
-                'indoor_outdoor' => $type,
-                'has_parking' => $parking,
-                'has_shuttle' => $shuttle,
-                'is_published' => true,
-            ]);
-        }
+        DB::transaction(function () use ($file): void {
+            fgetcsv($file, escape: ''); // 見出しの行は読み飛ばす
+
+            while ($values = fgetcsv($file, escape: '')) {
+                $row = array_combine(self::COLUMNS, $values);
+
+                $field = Field::query()->updateOrCreate(
+                    ['name' => $row['name']],
+                    [...Arr::except($row, ['name', 'source_url', 'fetched_on']), 'is_published' => true],
+                );
+
+                $field->source()->updateOrCreate([], Arr::only($row, ['source_url', 'fetched_on']));
+            }
+        });
+
+        fclose($file);
     }
 }

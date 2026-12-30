@@ -1,0 +1,6 @@
+name,prefecture,address,latitude,longitude,official_url,business_hours,indoor_outdoor,has_parking,has_shuttle,source_url,fetched_on
+LAGGOON CITY RE:2,奈良県,奈良県天理市稲葉町66-1,34.592319,135.804321,https://laggooncity.sabsta.jp/,デイゲーム 10:30〜16:30、夜戦 19:00〜23:00（要予約。開催日は公式サイトで確認）,outdoor,yes,unknown,https://laggooncity.sabsta.jp/,2026-12-30
+TENKOO,東京都,東京都八王子市高月2205,35.709190,139.320572,https://tenkoo.tokyo/,定例会 8:30開門・17:00閉門、夜戦 17:00開門・23:00閉門,outdoor,yes,yes,https://tenkoo.tokyo/price.html,2026-12-30
+BLKFOX AIRSOFT FIELD 福生店,東京都,東京都福生市福生768 マルフジビルB1,35.742016,139.327332,https://blkfox.jp/fussa/,平日 10:30〜16:30・18:00〜21:45、土日祝 10:00〜16:30・18:00〜21:45（不定休）,indoor,yes,unknown,https://blkfox.jp/fussa/,2026-12-30
+OPS,東京都,東京都稲城市坂浜734,35.618607,139.495117,https://svg-ops.jp/,8:30開門・17:00閉門（木曜定休）,outdoor,yes,unknown,https://svg-ops.jp/teirei,2026-12-30
+H.E.A.D.S川越,埼玉県,埼玉県川越市大字的場字池辺通り3531,35.908480,139.438610,https://heads-kawagoe.jp/,平日 9:00開門、土日祝 8:00開門、17:45まで（開催日は公式サイトで確認）,outdoor,yes,yes,https://heads-kawagoe.jp/access/,2026-12-30

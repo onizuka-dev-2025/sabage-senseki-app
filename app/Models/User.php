@@ -58,6 +58,14 @@ class User extends Authenticatable
     }
 
     /**
+     * @return HasMany<Inquiry, $this>
+     */
+    public function inquiries(): HasMany
+    {
+        return $this->hasMany(Inquiry::class);
+    }
+
+    /**
      * @return HasManyThrough<Game, BattleDay, $this>
      */
     public function games(): HasManyThrough

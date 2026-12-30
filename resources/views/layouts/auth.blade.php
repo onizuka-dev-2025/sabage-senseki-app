@@ -12,7 +12,7 @@
                     <flux:icon name="chevron-left" class="size-4" />戻る
                 </a>
             @endif
-            <p class="font-bold">{{ $heading ?? $title ?? config('app.name') }}</p>
+            <p class="px-18 text-center leading-tight font-bold text-balance">{{ $heading ?? $title ?? config('app.name') }}</p>
         </header>
 
         <main class="mx-auto max-w-sm px-5 py-8">

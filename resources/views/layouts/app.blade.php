@@ -5,8 +5,8 @@
         ['route' => 'home', 'label' => 'ホーム', 'icon' => 'home'],
         ['route' => 'record', 'label' => '記録', 'icon' => 'pencil-square'],
         ['route' => 'statistics', 'active' => ['statistics', 'battle-days.*'], 'label' => '統計', 'icon' => 'chart-bar'],
-        ['route' => 'fields', 'label' => 'フィールド', 'icon' => 'map-pin'],
-        ['route' => 'settings', 'label' => '設定', 'icon' => 'cog-6-tooth'],
+        ['route' => 'fields', 'active' => ['fields', 'fields.*'], 'label' => 'フィールド', 'icon' => 'map-pin'],
+        ['route' => 'settings', 'active' => ['settings', 'settings.*', 'terms'], 'label' => '設定', 'icon' => 'cog-6-tooth'],
     ];
 @endphp
 
@@ -41,7 +41,7 @@
                     <flux:icon name="chevron-left" class="size-4" />戻る
                 </a>
             @endif
-            <p class="font-bold">{{ $title ?? config('app.name') }}</p>
+            <p class="px-18 text-center leading-tight font-bold text-balance">{{ $title ?? config('app.name') }}</p>
         </header>
 
         <main class="mx-auto max-w-2xl px-4 pt-5 pb-28 md:py-10">

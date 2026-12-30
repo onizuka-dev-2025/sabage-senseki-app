@@ -14,7 +14,7 @@ test('ゲストログインすると、見本の戦績が見える', function ()
     $this->post(route('guest-login'))->assertRedirect(route('home'));
 
     expect(auth()->user()->isGuest())->toBeTrue();
-    $this->get(route('home'))->assertSee('ゲストログイン中です')->assertSee('テスト用フィールドA')->assertSee('3ゲーム目');
+    $this->get(route('home'))->assertSee('ゲストログイン中です')->assertSee('LAGGOON CITY RE:2')->assertSee('3ゲーム目');
     Livewire::test('pages::record')->assertSet('comment', '3ゲーム目は落ち着いて動けた。')->assertSee('3ゲーム目');
 });
 

@@ -28,19 +28,19 @@ class GuestSeeder extends Seeder
 
             $guest->battleDays()->delete();
 
-            // [何日前, フィールド名の末尾, コメント, ゲーム]
+            // [何日前, フィールド名, コメント, ゲーム]（戦績はすべて架空）
             // ゲームは [前半キル, 前半デス, 前半の勝敗, 後半キル, 後半デス, 後半の勝敗]
             $days = [
-                [84, 'A', '久しぶりの参加。前に出すぎて、すぐやられた。', [[1, 2, 'lose', 0, 2, 'lose'], [1, 1, 'win', 1, 2, 'lose'], [2, 2, 'draw', 0, 1, 'unknown']]],
-                [63, 'B', '屋内は角の確認が大事。', [[2, 2, 'win', 1, 1, 'lose'], [1, 2, 'lose', 2, 1, 'win']]],
-                [42, 'A', null, [[2, 1, 'win', 2, 2, 'lose'], [3, 2, 'win', 1, 1, 'draw'], [1, 1, 'lose', 2, 1, 'win']]],
-                [21, 'C', '味方と声をかけ合うと、裏を取られにくい。', [[2, 1, 'win', 3, 1, 'win'], [1, 2, 'lose', 2, 1, 'win']]],
-                [7, 'A', '3ゲーム目は落ち着いて動けた。', [[2, 1, 'win', 1, 1, 'unknown'], [1, 1, 'lose', 1, 2, 'lose'], [3, 0, 'win', 3, 1, 'win']]],
+                [84, 'LAGGOON CITY RE:2', '久しぶりの参加。前に出すぎて、すぐやられた。', [[1, 2, 'lose', 0, 2, 'lose'], [1, 1, 'win', 1, 2, 'lose'], [2, 2, 'draw', 0, 1, 'unknown']]],
+                [63, 'BLKFOX AIRSOFT FIELD 福生店', '屋内は角の確認が大事。', [[2, 2, 'win', 1, 1, 'lose'], [1, 2, 'lose', 2, 1, 'win']]],
+                [42, 'LAGGOON CITY RE:2', null, [[2, 1, 'win', 2, 2, 'lose'], [3, 2, 'win', 1, 1, 'draw'], [1, 1, 'lose', 2, 1, 'win']]],
+                [21, 'OPS', '味方と声をかけ合うと、裏を取られにくい。', [[2, 1, 'win', 3, 1, 'win'], [1, 2, 'lose', 2, 1, 'win']]],
+                [7, 'LAGGOON CITY RE:2', '3ゲーム目は落ち着いて動けた。', [[2, 1, 'win', 1, 1, 'unknown'], [1, 1, 'lose', 1, 2, 'lose'], [3, 0, 'win', 3, 1, 'win']]],
             ];
 
-            foreach ($days as [$daysAgo, $suffix, $comment, $games]) {
+            foreach ($days as [$daysAgo, $fieldName, $comment, $games]) {
                 $day = $guest->battleDays()->create([
-                    'field_id' => Field::query()->where('name', 'テスト用フィールド'.$suffix)->sole()->id,
+                    'field_id' => Field::query()->where('name', $fieldName)->sole()->id,
                     'played_on' => today()->subDays($daysAgo),
                     'comment' => $comment,
                 ]);

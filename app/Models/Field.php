@@ -9,16 +9,22 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * @property int $id
  * @property string $name
  * @property string $prefecture
  * @property string $address
+ * @property string $latitude
+ * @property string $longitude
+ * @property string|null $official_url
+ * @property string|null $business_hours
  * @property IndoorOutdoor $indoor_outdoor
  * @property Availability $has_parking
  * @property Availability $has_shuttle
  * @property bool $is_published
+ * @property-read FieldSource|null $source
  */
 #[Fillable([
     'name', 'prefecture', 'address', 'latitude', 'longitude', 'official_url', 'business_hours',
@@ -48,5 +54,28 @@ class Field extends Model
     public function battleDays(): HasMany
     {
         return $this->hasMany(BattleDay::class);
+    }
+
+    /**
+     * @return HasOne<FieldSource, $this>
+     */
+    public function source(): HasOne
+    {
+        return $this->hasOne(FieldSource::class);
+    }
+
+    /**
+     * Googleマップを経路案内の状態で開く URL（API は使わない）。
+     *
+     * @param  'driving'|'transit'  $mode
+     */
+    public function directionsUrl(string $mode): string
+    {
+        // 緯度・経度はおおよその位置のことがあるので、名前と住所で探す
+        return 'https://www.google.com/maps/dir/?'.http_build_query([
+            'api' => 1,
+            'destination' => $this->name.' '.$this->address,
+            'travelmode' => $mode,
+        ]);
     }
 }

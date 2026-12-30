@@ -11,6 +11,10 @@
         <flux:input name="password" type="password" label="パスワード" placeholder="8文字以上の英数字" required autocomplete="new-password" viewable />
         <flux:input name="password_confirmation" type="password" label="パスワード（確認）" placeholder="パスワードを再入力" required autocomplete="new-password" viewable />
 
+        <p class="text-xs text-zinc-500">
+            登録すると、<a href="{{ route('terms') }}" class="underline">利用規約・プライバシーポリシー</a>に同意したことになります。
+        </p>
+
         <flux:button type="submit" variant="primary" class="h-12! w-full">登録する</flux:button>
     </form>
 
