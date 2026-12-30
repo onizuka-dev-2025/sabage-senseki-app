@@ -1,13 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/livewire-starter-kit",
+    "name": "onizuka-dev-2025/sabage-senseki-app",
     "type": "project",
-    "description": "The official Laravel starter kit for Livewire.",
-    "keywords": [
-        "laravel",
-        "framework"
-    ],
-    "license": "MIT",
+    "description": "サバゲーの戦績を1ゲームごとに記録し、K/D比の推移を見られるWebアプリ",
     "require": {
         "php": "^8.3",
         "laravel/chisel": "^0.1.0",
