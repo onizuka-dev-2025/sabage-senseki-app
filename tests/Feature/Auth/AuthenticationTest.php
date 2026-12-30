@@ -1,81 +1,93 @@
 <?php
 
-namespace Tests\Feature\Auth;
-
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Fortify\Features;
-use Tests\TestCase;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Support\Facades\Notification;
 
-class AuthenticationTest extends TestCase
-{
-    use RefreshDatabase;
+test('ログインしていない人は、どの画面もログイン画面へ送られる', function (string $route) {
+    $this->get(route($route))->assertRedirect(route('login'));
+})->with(['home', 'record', 'statistics', 'fields', 'settings']);
 
-    public function test_login_screen_can_be_rendered(): void
-    {
-        $response = $this->get(route('login'));
+test('認証の画面が表示できる', function (string $route) {
+    $this->get(route($route))->assertOk();
+})->with(['login', 'register', 'password.request']);
 
-        $response->assertOk();
-    }
+test('ニックネーム・メールアドレス・パスワードで新規登録できる', function () {
+    $this->post(route('register.store'), [
+        'nickname' => 'テスト太郎',
+        'email' => 'new@example.com',
+        'password' => 'password1',
+        'password_confirmation' => 'password1',
+    ])->assertSessionHasNoErrors()->assertRedirect(route('home', absolute: false));
 
-    public function test_users_can_authenticate_using_the_login_screen(): void
-    {
-        $user = User::factory()->create();
+    $this->assertAuthenticated();
+    $this->assertDatabaseHas('users', ['nickname' => 'テスト太郎', 'email' => 'new@example.com', 'is_admin' => false]);
+});
 
-        $response = $this->post(route('login.store'), [
-            'email' => $user->email,
-            'password' => 'password',
-        ]);
+test('新規登録で管理者にはなれない', function () {
+    $this->post(route('register.store'), [
+        'nickname' => 'テスト', 'email' => 'new@example.com', 'is_admin' => true,
+        'password' => 'password1', 'password_confirmation' => 'password1',
+    ]);
 
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect(route('dashboard', absolute: false));
+    expect(User::query()->firstWhere('email', 'new@example.com')->is_admin)->toBeFalse();
+});
 
-        $this->assertAuthenticated();
-    }
+test('登録できない入力はエラーになる', function (array $input, string $field) {
+    User::factory()->create(['email' => 'used@example.com']);
 
-    public function test_users_can_not_authenticate_with_invalid_password(): void
-    {
-        $user = User::factory()->create();
+    $this->post(route('register.store'), [
+        'nickname' => 'テスト', 'email' => 'new@example.com',
+        'password' => 'password1', 'password_confirmation' => 'password1',
+        ...$input,
+    ])->assertSessionHasErrors($field);
 
-        $response = $this->post(route('login.store'), [
-            'email' => $user->email,
-            'password' => 'wrong-password',
-        ]);
+    $this->assertGuest();
+})->with([
+    'ニックネームが空' => [['nickname' => ''], 'nickname'],
+    'ニックネームが51文字' => [['nickname' => str_repeat('あ', 51)], 'nickname'],
+    '登録済みのメールアドレス' => [['email' => 'used@example.com'], 'email'],
+    'ゲスト用のメールアドレス' => [['email' => 'guest@example.com'], 'email'],
+    'パスワードが7文字' => [['password' => 'passwd1', 'password_confirmation' => 'passwd1'], 'password'],
+    'パスワードに数字が無い' => [['password' => 'password', 'password_confirmation' => 'password'], 'password'],
+    '確認のパスワードが違う' => [['password_confirmation' => 'password2'], 'password'],
+]);
 
-        $response->assertSessionHasErrorsIn('email');
+test('正しいパスワードでだけログインできる', function () {
+    $user = User::factory()->create();
 
-        $this->assertGuest();
-    }
+    $this->post(route('login.store'), ['email' => $user->email, 'password' => 'wrong'])->assertSessionHasErrors('email');
+    $this->assertGuest();
 
-    public function test_users_with_two_factor_enabled_are_redirected_to_two_factor_challenge(): void
-    {
-        $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
+    $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])->assertRedirect(route('home', absolute: false));
+    $this->assertAuthenticatedAs($user);
+});
 
-        Features::twoFactorAuthentication([
-            'confirm' => true,
-            'confirmPassword' => true,
-        ]);
+test('ログアウトできる', function () {
+    $this->actingAs(User::factory()->create())->post(route('logout'));
 
-        $user = User::factory()->withTwoFactor()->create();
+    $this->assertGuest();
+});
 
-        $response = $this->post(route('login.store'), [
-            'email' => $user->email,
-            'password' => 'password',
-        ]);
+test('再設定メールのリンクから、新しいパスワードを設定できる', function () {
+    Notification::fake();
+    $user = User::factory()->create();
 
-        $response->assertRedirect(route('two-factor.login'));
-        $this->assertGuest();
-    }
+    $this->post(route('password.email'), ['email' => $user->email])->assertSessionHasNoErrors();
 
-    public function test_users_can_logout(): void
-    {
-        $user = User::factory()->create();
+    Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user) {
+        $this->get(route('password.reset', ['token' => $notification->token, 'email' => $user->email]))
+            ->assertOk()
+            ->assertSee($user->email);
 
-        $response = $this->actingAs($user)->post(route('logout'));
+        $this->post(route('password.update'), [
+            'token' => $notification->token, 'email' => $user->email,
+            'password' => 'newpass123', 'password_confirmation' => 'newpass123',
+        ])->assertSessionHasNoErrors()->assertRedirect(route('login', absolute: false));
 
-        $response->assertRedirect(route('home'));
+        return true;
+    });
 
-        $this->assertGuest();
-    }
-}
+    $this->post(route('login.store'), ['email' => $user->email, 'password' => 'newpass123']);
+    $this->assertAuthenticatedAs($user);
+});

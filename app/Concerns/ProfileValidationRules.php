@@ -17,19 +17,19 @@ trait ProfileValidationRules
     protected function profileRules(?int $userId = null): array
     {
         return [
-            'name' => $this->nameRules(),
+            'nickname' => $this->nicknameRules(),
             'email' => $this->emailRules($userId),
         ];
     }
 
     /**
-     * Get the validation rules used to validate user names.
+     * Get the validation rules used to validate nicknames.
      *
      * @return array<int, Unique|ValidationRule|array<mixed>|string>
      */
-    protected function nameRules(): array
+    protected function nicknameRules(): array
     {
-        return ['required', 'string', 'max:255'];
+        return ['required', 'string', 'max:50'];
     }
 
     /**
@@ -44,6 +44,8 @@ trait ProfileValidationRules
             'string',
             'email',
             'max:255',
+            // 共用のゲスト用アカウントのアドレスは、利用者の登録に使わせない
+            Rule::notIn([config('sabage.guest_email')]),
             $userId === null
                 ? Rule::unique(User::class)
                 : Rule::unique(User::class)->ignore($userId),

@@ -18,6 +18,9 @@ class ResetUserPassword implements ResetsUserPasswords
      */
     public function reset(User $user, array $input): void
     {
+        // 共用のゲスト用アカウントのパスワードは変更させない
+        abort_if($user->isGuest(), 403);
+
         Validator::make($input, [
             'password' => $this->passwordRules(),
         ])->validate();

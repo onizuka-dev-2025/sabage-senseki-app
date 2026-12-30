@@ -1,69 +1,20 @@
-<x-layouts::auth :title="__('Register')">
-    <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Create an account')" :description="__('Enter your details below to create your account')" />
-
-        <!-- Session Status -->
-        <x-auth-session-status class="text-center" :status="session('status')" />
-
-        <form method="POST" action="{{ route('register.store') }}" class="flex flex-col gap-6">
-            @csrf
-            <!-- Name -->
-            <flux:input
-                name="name"
-                :label="__('Name')"
-                :value="old('name')"
-                type="text"
-                required
-                autofocus
-                autocomplete="name"
-                :placeholder="__('Full name')"
-            />
-
-            <!-- Email Address -->
-            <flux:input
-                name="email"
-                :label="__('Email address')"
-                :value="old('email')"
-                type="email"
-                required
-                autocomplete="email"
-                placeholder="email@example.com"
-            />
-
-            <!-- Password -->
-            <flux:input
-                name="password"
-                :label="__('Password')"
-                type="password"
-                required
-                autocomplete="new-password"
-                :placeholder="__('Password')"
-                passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
-                viewable
-            />
-
-            <!-- Confirm Password -->
-            <flux:input
-                name="password_confirmation"
-                :label="__('Confirm password')"
-                type="password"
-                required
-                autocomplete="new-password"
-                :placeholder="__('Confirm password')"
-                passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
-                viewable
-            />
-
-            <div class="flex items-center justify-end">
-                <flux:button type="submit" variant="primary" class="w-full" data-test="register-user-button">
-                    {{ __('Create account') }}
-                </flux:button>
-            </div>
-        </form>
-
-        <div class="space-x-1 rtl:space-x-reverse text-center text-sm text-zinc-600 dark:text-zinc-400">
-            <span>{{ __('Already have an account?') }}</span>
-            <flux:link :href="route('login')" wire:navigate>{{ __('Log in') }}</flux:link>
-        </div>
+<x-layouts::auth title="新規登録" back>
+    <div class="mb-6">
+        <h1 class="text-xl font-bold">アカウント新規作成</h1>
+        <p class="mt-1 text-sm text-zinc-500">情報を入力してサバゲー記録を始めましょう。</p>
     </div>
+
+    <form method="POST" action="{{ route('register.store') }}" class="space-y-5">
+        @csrf
+        <flux:input name="nickname" label="ニックネーム" :value="old('nickname')" placeholder="例：亮太" maxlength="50" required autofocus autocomplete="nickname" />
+        <flux:input name="email" type="email" label="メールアドレス" :value="old('email')" placeholder="example@email.com" required autocomplete="email" />
+        <flux:input name="password" type="password" label="パスワード" placeholder="8文字以上の英数字" required autocomplete="new-password" viewable />
+        <flux:input name="password_confirmation" type="password" label="パスワード（確認）" placeholder="パスワードを再入力" required autocomplete="new-password" viewable />
+
+        <flux:button type="submit" variant="primary" class="h-12! w-full">登録する</flux:button>
+    </form>
+
+    <p class="mt-8 text-center text-sm">
+        <a href="{{ route('login') }}" wire:navigate class="underline">ログインはこちら</a>
+    </p>
 </x-layouts::auth>
