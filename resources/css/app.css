@@ -9,9 +9,9 @@
 @theme {
     --font-sans: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', Meiryo, system-ui, sans-serif;
 
-    /* サバゲーの装備に多いオリーブ色を、ボタンと選択中の表示に使う */
-    --color-accent: #4b5a2a;
-    --color-accent-content: #4b5a2a;
+    /* ボタンと選択中の表示の色。ワイヤーフレームと同じ濃いグレー */
+    --color-accent: #404040;
+    --color-accent-content: #404040;
     --color-accent-foreground: #ffffff;
 }
 
