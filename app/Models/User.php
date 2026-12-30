@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -17,7 +18,7 @@ use Illuminate\Support\Carbon;
  * @property string $nickname
  * @property string $email
  * @property string $password
- * @property bool $is_admin
+ * @property UserRole $role
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -30,13 +31,20 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
+     * role は Fillable に入れない（送られてきた値で管理者やゲストになれないようにする）。
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = ['role' => UserRole::General->value];
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
             'password' => 'hashed',
-            'is_admin' => 'boolean',
+            'role' => UserRole::class,
         ];
     }
 
@@ -61,6 +69,6 @@ class User extends Authenticatable
      */
     public function isGuest(): bool
     {
-        return $this->email === config('sabage.guest_email');
+        return $this->role === UserRole::Guest;
     }
 }

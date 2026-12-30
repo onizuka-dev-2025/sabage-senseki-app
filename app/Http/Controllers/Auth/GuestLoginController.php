@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -15,7 +16,7 @@ class GuestLoginController extends Controller
      */
     public function __invoke(Request $request): RedirectResponse
     {
-        $guest = User::query()->firstWhere('email', config('sabage.guest_email'));
+        $guest = User::query()->firstWhere('role', UserRole::Guest);
 
         if ($guest === null) {
             return back()->withErrors(['guest' => '今はゲストログインを使えません。']);

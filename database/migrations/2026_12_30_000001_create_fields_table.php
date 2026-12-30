@@ -22,13 +22,15 @@ return new class extends Migration
             $table->text('official_url')->nullable();
             $table->text('business_hours')->nullable();
             $table->string('indoor_outdoor', 10);
-            $table->boolean('has_parking')->nullable()->comment('NULL は不明');
-            $table->boolean('has_shuttle')->nullable()->comment('NULL は不明');
+            $table->string('has_parking', 10)->default('unknown');
+            $table->string('has_shuttle', 10)->default('unknown');
             $table->boolean('is_published')->default(false);
             $table->timestamps();
         });
 
         DB::statement("ALTER TABLE fields ADD CONSTRAINT fields_indoor_outdoor_check CHECK (indoor_outdoor IN ('indoor', 'outdoor', 'both'))");
+        DB::statement("ALTER TABLE fields ADD CONSTRAINT fields_has_parking_check CHECK (has_parking IN ('yes', 'no', 'unknown'))");
+        DB::statement("ALTER TABLE fields ADD CONSTRAINT fields_has_shuttle_check CHECK (has_shuttle IN ('yes', 'no', 'unknown'))");
     }
 
     public function down(): void

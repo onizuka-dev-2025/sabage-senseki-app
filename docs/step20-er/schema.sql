@@ -1,21 +1,21 @@
 -- サバゲー戦績記録アプリ ER図用（PostgreSQL）
 -- DrawSQL の「Import」に、このファイルの中身をそのまま貼り付けて使う
 
--- 利用者（管理者も同じテーブル。is_admin が true の人だけ管理画面に入れる）
--- ゲストログインは、共用のゲスト用ユーザーを1人用意して使う（カラムは増やさない）
+-- 利用者（管理者も同じテーブル。role は general / admin / guest の3択で、admin の人だけ管理画面に入れる）
+-- ゲストログインは、role が guest の共用ユーザーを1人用意して使う（見るだけ）
 CREATE TABLE users (
     id BIGSERIAL PRIMARY KEY,
     nickname VARCHAR(50) NOT NULL,
     email VARCHAR(255) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
-    is_admin BOOLEAN NOT NULL DEFAULT FALSE,
+    role VARCHAR(10) NOT NULL DEFAULT 'general' CHECK (role IN ('general', 'admin', 'guest')),
     remember_token VARCHAR(100),
     created_at TIMESTAMP,
     updated_at TIMESTAMP
 );
 
 -- サバゲーフィールド（削除せず、is_published で公開／非公開を切り替える）
--- has_parking / has_shuttle の NULL は「不明」
+-- has_parking / has_shuttle は yes / no / unknown の3択
 CREATE TABLE fields (
     id BIGSERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -26,8 +26,8 @@ CREATE TABLE fields (
     official_url TEXT,
     business_hours TEXT,
     indoor_outdoor VARCHAR(10) NOT NULL CHECK (indoor_outdoor IN ('indoor', 'outdoor', 'both')),
-    has_parking BOOLEAN,
-    has_shuttle BOOLEAN,
+    has_parking VARCHAR(10) NOT NULL DEFAULT 'unknown' CHECK (has_parking IN ('yes', 'no', 'unknown')),
+    has_shuttle VARCHAR(10) NOT NULL DEFAULT 'unknown' CHECK (has_shuttle IN ('yes', 'no', 'unknown')),
     is_published BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMP,
     updated_at TIMESTAMP

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
 use App\Models\Field;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -17,10 +18,13 @@ class GuestSeeder extends Seeder
     public function run(): void
     {
         DB::transaction(function (): void {
-            $guest = User::query()->firstOrCreate(
-                ['email' => config('sabage.guest_email')],
-                ['nickname' => 'ゲスト', 'password' => Str::random(40)],
-            );
+            $guest = User::query()->firstWhere('role', UserRole::Guest)
+                ?? User::query()->forceCreate([
+                    'nickname' => 'ゲスト',
+                    'email' => 'guest@example.com',
+                    'password' => Str::random(40),
+                    'role' => UserRole::Guest,
+                ]);
 
             $guest->battleDays()->delete();
 

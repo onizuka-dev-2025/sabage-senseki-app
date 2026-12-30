@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Availability;
 use App\Enums\IndoorOutdoor;
 use Database\Factories\FieldFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -15,8 +16,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $prefecture
  * @property string $address
  * @property IndoorOutdoor $indoor_outdoor
- * @property bool|null $has_parking
- * @property bool|null $has_shuttle
+ * @property Availability $has_parking
+ * @property Availability $has_shuttle
  * @property bool $is_published
  */
 #[Fillable([
@@ -35,8 +36,8 @@ class Field extends Model
     {
         return [
             'indoor_outdoor' => IndoorOutdoor::class,
-            'has_parking' => 'boolean',
-            'has_shuttle' => 'boolean',
+            'has_parking' => Availability::class,
+            'has_shuttle' => Availability::class,
             'is_published' => 'boolean',
         ];
     }

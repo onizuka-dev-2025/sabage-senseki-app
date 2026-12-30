@@ -44,8 +44,6 @@ trait ProfileValidationRules
             'string',
             'email',
             'max:255',
-            // 共用のゲスト用アカウントのアドレスは、利用者の登録に使わせない
-            Rule::notIn([config('sabage.guest_email')]),
             $userId === null
                 ? Rule::unique(User::class)
                 : Rule::unique(User::class)->ignore($userId),

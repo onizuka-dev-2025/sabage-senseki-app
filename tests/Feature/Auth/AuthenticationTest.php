@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Notification;
@@ -21,17 +22,17 @@ test('ニックネーム・メールアドレス・パスワードで新規登�
     ])->assertSessionHasNoErrors()->assertRedirect(route('home', absolute: false));
 
     $this->assertAuthenticated();
-    $this->assertDatabaseHas('users', ['nickname' => 'テスト太郎', 'email' => 'new@example.com', 'is_admin' => false]);
+    $this->assertDatabaseHas('users', ['nickname' => 'テスト太郎', 'email' => 'new@example.com', 'role' => 'general']);
 });
 
-test('新規登録で管理者にはなれない', function () {
+test('新規登録で role を送っても、管理者やゲストにはなれない', function (string $role) {
     $this->post(route('register.store'), [
-        'nickname' => 'テスト', 'email' => 'new@example.com', 'is_admin' => true,
+        'nickname' => 'テスト', 'email' => 'new@example.com', 'role' => $role,
         'password' => 'password1', 'password_confirmation' => 'password1',
     ]);
 
-    expect(User::query()->firstWhere('email', 'new@example.com')->is_admin)->toBeFalse();
-});
+    expect(User::query()->firstWhere('email', 'new@example.com')->role)->toBe(UserRole::General);
+})->with(['admin', 'guest']);
 
 test('登録できない入力はエラーになる', function (array $input, string $field) {
     User::factory()->create(['email' => 'used@example.com']);
@@ -47,7 +48,6 @@ test('登録できない入力はエラーになる', function (array $input, st
     'ニックネームが空' => [['nickname' => ''], 'nickname'],
     'ニックネームが51文字' => [['nickname' => str_repeat('あ', 51)], 'nickname'],
     '登録済みのメールアドレス' => [['email' => 'used@example.com'], 'email'],
-    'ゲスト用のメールアドレス' => [['email' => 'guest@example.com'], 'email'],
     'パスワードが7文字' => [['password' => 'passwd1', 'password_confirmation' => 'passwd1'], 'password'],
     'パスワードに数字が無い' => [['password' => 'password', 'password_confirmation' => 'password'], 'password'],
     '確認のパスワードが違う' => [['password_confirmation' => 'password2'], 'password'],
