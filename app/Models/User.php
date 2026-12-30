@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\UserRole;
+use App\Support\KdRatio;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -62,6 +63,30 @@ class User extends Authenticatable
     public function games(): HasManyThrough
     {
         return $this->hasManyThrough(Game::class, BattleDay::class);
+    }
+
+    /**
+     * 通算の合計。1件ずつ読み込まずにデータベースで計算する。
+     *
+     * @return array{games: int, kills: int, deaths: int, kd: string}
+     */
+    public function battleTotals(): array
+    {
+        $total = $this->games()->toBase()->selectRaw(
+            'COUNT(*) AS games,
+            COALESCE(SUM(first_half_kills + second_half_kills), 0) AS kills,
+            COALESCE(SUM(first_half_deaths + second_half_deaths), 0) AS deaths'
+        )->first();
+
+        $kills = (int) $total->kills;
+        $deaths = (int) $total->deaths;
+
+        return [
+            'games' => (int) $total->games,
+            'kills' => $kills,
+            'deaths' => $deaths,
+            'kd' => KdRatio::format($kills, $deaths),
+        ];
     }
 
     /**

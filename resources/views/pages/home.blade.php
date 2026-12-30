@@ -1,32 +1,18 @@
 <?php
 
 use App\Models\Game;
-use App\Support\KdRatio;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
 new class extends Component {
     /**
-     * 通算の合計は、1件ずつ読み込まずにデータベースで計算する。
-     *
-     * @return array{kills: int, deaths: int, kd: string, games: int}
+     * @return array{games: int, kills: int, deaths: int, kd: string}
      */
     #[Computed]
     public function summary(): array
     {
-        $total = Auth::user()->games()->toBase()->selectRaw(
-            'COUNT(*) AS games,
-            COALESCE(SUM(first_half_kills + second_half_kills), 0) AS kills,
-            COALESCE(SUM(first_half_deaths + second_half_deaths), 0) AS deaths'
-        )->first();
-
-        return [
-            'kills' => (int) $total->kills,
-            'deaths' => (int) $total->deaths,
-            'kd' => KdRatio::format((int) $total->kills, (int) $total->deaths),
-            'games' => (int) $total->games,
-        ];
+        return Auth::user()->battleTotals();
     }
 
     #[Computed]

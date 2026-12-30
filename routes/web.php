@@ -11,8 +11,10 @@ Route::middleware('auth')->group(function () {
     Route::livewire('/', 'pages::home')->name('home');
     Route::livewire('record', 'pages::record')->name('record');
 
-    // 第2・第3段階で作る画面
-    Route::view('statistics', 'coming-soon', ['title' => '統計'])->name('statistics');
+    Route::livewire('statistics', 'pages::statistics')->name('statistics');
+    Route::livewire('battle-days/{battleDay}', 'pages::battle-day')->whereNumber('battleDay')->name('battle-days.show');
+
+    // 第3段階で作る画面
     Route::view('fields', 'coming-soon', ['title' => 'フィールド'])->name('fields');
 
     Route::view('settings', 'settings')->name('settings');

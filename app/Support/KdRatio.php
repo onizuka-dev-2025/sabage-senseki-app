@@ -10,6 +10,14 @@ final class KdRatio
      */
     public static function format(int $kills, int $deaths): string
     {
-        return number_format($deaths === 0 ? $kills : $kills / $deaths, 2);
+        return number_format(self::value($kills, $deaths), 2);
+    }
+
+    /**
+     * 並べ替えやグラフに使う、丸める前の値。
+     */
+    public static function value(int $kills, int $deaths): float
+    {
+        return $deaths === 0 ? (float) $kills : $kills / $deaths;
     }
 }
